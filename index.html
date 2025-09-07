@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>亲戚称呼计算器</title>
+    <script src="https://passer-by.com/relationship/dist/relationship.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            padding: 10px;
+        }
+        
+        .calculator {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            min-height: 90vh;
+            background-color: #333;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .display {
+            background-color: #222;
+            color: white;
+            padding: 20px;
+            text-align: right;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+        
+        .input-display {
+            font-size: 24px;
+            min-height: 36px;
+            margin-bottom: 8px;
+            word-break: break-all;
+            color: #ccc;
+        }
+        
+        .result-display {
+            font-size: 32px;
+            font-weight: bold;
+            color: #4cd964;
+            min-height: 48px;
+            word-break: break-all;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background-color: #444;
+            flex-grow: 1;
+        }
+        
+        .button {
+            border: none;
+            padding: 15px 5px;
+            font-size: 18px;
+            background-color: #666;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            touch-action: manipulation;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .button:active {
+            background-color: #888;
+        }
+        
+        .button:disabled {
+            background-color: #444;
+            color: #777;
+            cursor: not-allowed;
+        }
+        
+        .function-button {
+            background-color: #505050;
+        }
+        
+        .calculate-button {
+            background-color: #4cd964;
+            color: white;
+            grid-column: span 2;
+        }
+        
+        .clear-button {
+            background-color: #ff3b30;
+            color: white;
+        }
+        
+        .gender-selector {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            background-color: #444;
+            gap: 30px;
+            flex-shrink: 0;
+        }
+        
+        .gender-label {
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+        }
+        
+        .gender-label input {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .instructions {
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            background-color: #505050;
+            flex-shrink: 0;
+        }
+        
+        .license {
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            color: #888;
+            font-size: 10px;
+            text-align: right;
+            z-index: 10;
+        }
+        
+        .license a {
+            color: #aaa;
+            text-decoration: none;
+        }
+        
+        .license a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .button {
+                padding: 16px 2px;
+                font-size: 16px;
+            }
+            
+            .input-display {
+                font-size: 20px;
+            }
+            
+            .result-display {
+                font-size: 28px;
+            }
+            
+            .calculator {
+                min-height: 95vh;
+                max-width: 100%;
+            }
+            
+            .license {
+                font-size: 9px;
+                bottom: 3px;
+                right: 5px;
+            }
+        }
+        
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .button {
+                padding: 20px 10px;
+                font-size: 20px;
+            }
+            
+            .input-display {
+                font-size: 26px;
+            }
+            
+            .result-display {
+                font-size: 34px;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .button {
+                padding: 25px 15px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="input-display" id="inputDisplay">请输入关系</div>
+            <div class="result-display" id="resultDisplay"></div>
+        </div>
+        
+        <div class="instructions">本应用基于mumuy大神的relationship库，需联网使用</div>
+        
+        <div class="gender-selector">
+            <label class="gender-label">
+                <input type="radio" name="gender" value="1" checked> 男性视角
+            </label>
+            <label class="gender-label">
+                <input type="radio" name="gender" value="0"> 女性视角
+            </label>
+        </div>
+        
+        <div class="controls">
+            <button class="button clear-button" id="clearButton">清除</button>
+            <button class="button function-button" id="backspaceButton">退格</button>
+            <button class="button calculate-button" id="calculateButton">计算关系</button>
+            
+            <button class="button" data-relation="父">爸爸</button>
+            <button class="button" data-relation="母">妈妈</button>
+            <button class="button" id="husbandButton" data-relation="夫">老公</button>
+            <button class="button" id="wifeButton" data-relation="妻">老婆</button>
+            
+            <button class="button" data-relation="子">儿子</button>
+            <button class="button" data-relation="女">女儿</button>
+            <button class="button" data-relation="兄">哥哥</button>
+            <button class="button" data-relation="弟">弟弟</button>
+            
+            <button class="button" data-relation="姐">姐姐</button>
+            <button class="button" data-relation="妹">妹妹</button>
+            <button class="button" data-relation="祖父">爷爷</button>
+            <button class="button" data-relation="祖母">奶奶</button>
+            
+            <button class="button" data-relation="孙子">孙子</button>
+            <button class="button" data-relation="孙女">孙女</button>
+            <button class="button" data-relation="伯">伯父</button>
+            <button class="button" data-relation="叔">叔叔</button>
+            
+            <button class="button" data-relation="姑">姑姑</button>
+            <button class="button" data-relation="舅">舅舅</button>
+            <button class="button" data-relation="姨">姨妈</button>
+            <button class="button" data-relation="岳父">岳父</button>
+            
+            <button class="button" data-relation="岳母">岳母</button>
+        </div>
+        
+        <!-- 版权信息和许可声明 -->
+        <div class="license">
+            基于 <a href="https://passer-by.com/relationship/" target="_blank">relationship.js</a> | 
+            MIT License | 
+            Copyright (c) 2016 - 2025 passer-by.com
+        </div>
+    </div>
+
+    <script>
+        // 版权信息和许可声明
+        console.log(`
+        ============================================
+        亲戚关系计算器 - 基于relationship.js
+        ============================================
+        本应用基于relationship.js库开发
+        relationship.js - 中国家庭亲戚关系计算器
+        MIT License
+        Copyright (c) 2016 - 2025 passer-by.com
+        ============================================
+        `);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputDisplay = document.getElementById('inputDisplay');
+            const resultDisplay = document.getElementById('resultDisplay');
+            const clearButton = document.getElementById('clearButton');
+            const backspaceButton = document.getElementById('backspaceButton');
+            const calculateButton = document.getElementById('calculateButton');
+            const relationButtons = document.querySelectorAll('[data-relation]');
+            const genderRadios = document.querySelectorAll('input[name="gender"]');
+            const husbandButton = document.getElementById('husbandButton');
+            const wifeButton = document.getElementById('wifeButton');
+            
+            let currentInput = '';
+            let currentGender = 1; // 默认为男性视角
+            
+            // 更新显示
+            function updateDisplay() {
+                inputDisplay.textContent = currentInput || '请输入关系';
+            }
+            
+            // 根据当前输入的关系链推断性别并更新按钮状态
+            function updateButtonStates() {
+                // 默认使用选择的视角性别
+                let inferredGender = currentGender;
+                
+                // 如果有输入内容，尝试推断性别
+                if (currentInput) {
+                    // 简单推断逻辑：查找最后一个关系词
+                    const relations = currentInput.split('的');
+                    const lastRelation = relations[relations.length - 1];
+                    
+                    // 根据最后的关系推断性别
+                    if (['妈妈', '奶奶', '姐姐', '妹妹', '姑姑', '姨妈', '岳母', '老婆', '女儿', '孙女'].includes(lastRelation)) {
+                        inferredGender = 0; // 女性
+                    } else if (['爸爸', '爷爷', '哥哥', '弟弟', '伯父', '叔叔', '舅舅', '岳父', '老公', '儿子', '孙子'].includes(lastRelation)) {
+                        inferredGender = 1; // 男性
+                    }
+                    // 如果没有匹配到，保持原来的推断性别
+                }
+                
+                // 根据推断的性别更新按钮状态
+                if (inferredGender === 1) { // 当前关系链指向男性
+                    husbandButton.disabled = true;  // 男性不能有老公
+                    wifeButton.disabled = false;    // 男性可以有老婆
+                } else { // 当前关系链指向女性
+                    husbandButton.disabled = false; // 女性可以有老公
+                    wifeButton.disabled = true;     // 女性不能有老婆
+                }
+            }
+            
+            // 清除输入
+            function clearInput() {
+                currentInput = '';
+                resultDisplay.textContent = '';
+                updateDisplay();
+                updateButtonStates();
+            }
+            
+            // 退格功能
+            function backspace() {
+                // 如果当前有结果，先清除结果
+                if (resultDisplay.textContent) {
+                    resultDisplay.textContent = '';
+                }
+                
+                if (currentInput.length > 0) {
+                    // 处理中文关系词的特殊情况（如"爷爷"是两个字符，但应该一次删除）
+                    const lastTwoChars = currentInput.slice(-2);
+                    if (['爸爸', '妈妈', '老公', '老婆', '儿子', '女儿', '哥哥', '弟弟', 
+                         '姐姐', '妹妹', '爷爷', '奶奶', '孙子', '孙女', '伯父', '叔叔', 
+                         '姑姑', '舅舅', '姨妈', '岳父', '岳母'].includes(lastTwoChars)) {
+                        currentInput = currentInput.slice(0, -2);
+                    } else {
+                        currentInput = currentInput.slice(0, -1);
+                    }
+                    updateDisplay();
+                    updateButtonStates();
+                }
+            }
+            
+            // 计算亲戚关系
+            function calculateRelationship() {
+                if (!currentInput || currentInput === '请输入关系') {
+                    resultDisplay.textContent = '请输入有效关系';
+                    return;
+                }
+                
+                try {
+                    // 获取选中的性别
+                    const selectedGender = document.querySelector('input[name="gender"]:checked').value;
+                    currentGender = parseInt(selectedGender);
+                    
+                    // 调用relationship库
+                    const result = relationship({
+                        text: currentInput,
+                        sex: currentGender,
+                        type: 'default'
+                    });
+                    
+                    if (result && result.length > 0) {
+                        resultDisplay.textContent = result.join('、');
+                    } else {
+                        resultDisplay.textContent = '无法确定关系';
+                    }
+                } catch (error) {
+                    resultDisplay.textContent = '计算错误';
+                    console.error(error);
+                }
+            }
+            
+            // 添加关系按钮事件监听
+            relationButtons.forEach(button => {
+                if (button.id !== 'calculateButton') { // 排除计算按钮
+                    // 添加点击事件
+                    button.addEventListener('click', function() {
+                        // 如果按钮被禁用，则不执行操作
+                        if (button.disabled) return;
+                        
+                        // 如果当前有结果，先清除结果
+                        if (resultDisplay.textContent) {
+                            resultDisplay.textContent = '';
+                        }
+                        
+                        const relation = button.getAttribute('data-relation');
+                        
+                        // 自动添加"的"连接词
+                        if (currentInput && !currentInput.endsWith('的') && relation !== '&') {
+                            currentInput += '的';
+                        }
+                        
+                        currentInput += button.textContent;
+                        
+                        updateDisplay();
+                        updateButtonStates();
+                    });
+                    
+                    // 添加触摸事件（针对iOS设备）
+                    button.addEventListener('touchstart', function(e) {
+                        // 如果按钮被禁用，则不执行操作
+                        if (button.disabled) return;
+                        
+                        // 阻止默认行为以防止滚动和双击缩放
+                        e.preventDefault();
+                        
+                        // 如果当前有结果，先清除结果
+                        if (resultDisplay.textContent) {
+                            resultDisplay.textContent = '';
+                        }
+                        
+                        const relation = button.getAttribute('data-relation');
+                        
+                        // 自动添加"的"连接词
+                        if (currentInput && !currentInput.endsWith('的') && relation !== '&') {
+                            currentInput += '的';
+                        }
+                        
+                        currentInput += button.textContent;
+                        
+                        updateDisplay();
+                        updateButtonStates();
+                    }, {passive: false});
+                }
+            });
+            
+            // 功能按钮事件监听
+            const addButtonEvents = function(button, handler) {
+                button.addEventListener('click', handler);
+                button.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    handler();
+                }, {passive: false});
+            };
+            
+            addButtonEvents(clearButton, clearInput);
+            addButtonEvents(backspaceButton, backspace);
+            addButtonEvents(calculateButton, calculateRelationship);
+            
+            // 性别选择事件监听
+            genderRadios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    currentGender = parseInt(radio.value);
+                    // 切换性别时更新按钮状态
+                    updateButtonStates();
+                    // 切换性别时清空结果
+                    resultDisplay.textContent = '';
+                });
+                
+                // 添加触摸事件
+                radio.addEventListener('touchstart', function(e) {
+                    this.checked = true;
+                    currentGender = parseInt(this.value);
+                    updateButtonStates();
+                    resultDisplay.textContent = '';
+                    e.preventDefault();
+                }, {passive: false});
+            });
+            
+            // 初始化显示和按钮状态
+            updateDisplay();
+            updateButtonStates();
+        });
+    </script>
+</body>
+</html>
